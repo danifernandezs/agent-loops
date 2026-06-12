@@ -76,26 +76,32 @@ Multi-agent orchestration system that automatically decomposes tasks via LLM, as
 ## Quick start
 
 ```bash
-git clone <repo-url> && cd agent-loops
+# Clone
+git clone https://github.com/danifernandezs/agent-loops.git && cd agent-loops
 
 # 1. Configure
 cp .env.example .env
-# Edit .env with your LLM endpoint and API key
+# Edit .env with your LLM endpoint, API key, and model names
 
-# 2. Build the agent image
+# 2. Build the agent image (compiles iteratr from source + installs opencode)
 docker build -f Dockerfile.agent -t iteratr-agent:latest .
 
-# 3. Start the orchestrator
-docker compose up -d
+# 3. Build and start the orchestrator
+docker compose up -d --build
 
-# 4. Enqueue a task
+# 4. (Optional) Start the Telegram bot
+docker compose --profile telegram up -d
+
+# 5. Enqueue a task
 cp queue/example-task.json queue/my-task.json
 # NOTE: remove the example file from queue/ before deploying to production,
 # otherwise it will be picked up as a real task on first boot.
 
-# 5. Check status
+# 6. Check status
 docker exec agent-loops-orchestrator cat /opt/agent-loops/data/BOARD.md
 ```
+
+> **Important**: The agent image must be built before starting the orchestrator. The dispatcher spawns containers using the `iteratr-agent:latest` image. If it is not built, tasks will fail to start.
 
 ## Configuration
 
@@ -213,7 +219,7 @@ agent-loops/
 │   │   ├── dispatcher.js        Main loop (30s tick)
 │   │   ├── decomposer.js        LLM-powered decomposition
 │   │   ├── docker-runner.js     Dockerode: spawn, monitor, cleanup
-│   │   ├── git-manager.js       Bare clone + worktree per task
+│   │   ├── git-manager.js       Git init, commit, push for results
 │   │   ├── board.js             SQLite kanban (schema, CRUD, events)
 │   │   ├── spec-generator.js    Generates spec.md with worker context
 │   │   ├── status-renderer.js   Generates BOARD.md (atomic write)
@@ -226,14 +232,20 @@ agent-loops/
 │   ├── hooks/                   6 hook configs (.yml)
 │   └── templates/               6 iteratr templates
 ├── connectors/
+│   ├── Dockerfile               Telegram bot container
+│   ├── package.json
 │   ├── telegram-bot.js          Telegram bot interface
 │   └── telegram.js              Telegram polling client
-├── queue/                       Input tasks (JSON)
-├── docs/                        Specs and research
-├── docker-compose.yml
-├── Dockerfile.agent             iteratr + opencode on Alpine
+├── queue/
+│   └── example-task.json        Example task (remove before deploy)
+├── docs/
+│   ├── SPEC.md                  System architecture spec
+│   └── RESEARCH.md              Design decisions and sources
+├── docker-compose.yml           Orchestrator + Telegram bot
+├── Dockerfile.agent             iteratr (Go) + opencode on Alpine
 ├── Dockerfile.orchestrator      Node.js 22 + git on Alpine
-└── .env.example
+├── .env.example                 Configuration template
+└── LICENSE.txt                  CC BY-SA 4.0
 ```
 
 ## Kanban board
