@@ -1,0 +1,31 @@
+# Agent Task: {{session}} | Iteration #{{iteration}}
+
+## Context
+{{history}}
+
+## Task
+{{spec}}
+
+## Status
+{{tasks}}
+
+## Notes
+{{notes}}
+
+## Rules
+- ONE task per iteration - complete fully, then STOP
+- Test components before marking complete
+- Write iteration-summary before stopping
+- Follow existing component patterns
+- Ensure responsive design and accessibility
+- If stuck: add note with type "stuck"
+
+## Workflow
+1. Read worker context and understand existing components
+2. Pick the assigned task
+3. Implement incrementally, testing as you go
+4. Run lint and component tests
+5. Write iteration-summary
+6. STOP
+
+{{extra}}

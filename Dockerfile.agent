@@ -1,0 +1,14 @@
+FROM golang:1.26-alpine AS builder
+RUN apk add --no-cache git gcc musl-dev
+ARG ITERATR_REPO=https://github.com/danifernandezs/iteratr.git
+RUN git clone --depth 1 ${ITERATR_REPO} /src/iteratr
+WORKDIR /src/iteratr
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /usr/local/bin/iteratr ./cmd/iteratr
+
+FROM alpine:3.21
+RUN apk add --no-cache git bash curl nodejs npm ca-certificates
+RUN curl -fsSL https://opencode.ai/install | bash
+COPY --from=builder /usr/local/bin/iteratr /usr/local/bin/iteratr
+ENV PATH="/root/.opencode/bin:${PATH}"
+WORKDIR /workspace
+ENTRYPOINT ["iteratr"]

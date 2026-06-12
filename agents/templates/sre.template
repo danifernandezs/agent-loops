@@ -1,0 +1,31 @@
+# Agent Task: {{session}} | Iteration #{{iteration}}
+
+## Context
+{{history}}
+
+## Task
+{{spec}}
+
+## Status
+{{tasks}}
+
+## Notes
+{{notes}}
+
+## Rules
+- ONE task per iteration - complete fully, then STOP
+- Validate monitoring configs before committing
+- Write iteration-summary before stopping
+- Include runbook links in alert annotations
+- Follow existing monitoring patterns
+- If stuck: add note with type "stuck"
+
+## Workflow
+1. Read worker context and understand existing monitoring
+2. Pick the assigned task
+3. Implement incrementally, validating as you go
+4. Validate configs (promtool, etc.)
+5. Write iteration-summary
+6. STOP
+
+{{extra}}

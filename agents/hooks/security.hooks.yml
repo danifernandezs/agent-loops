@@ -1,0 +1,9 @@
+version: 1
+hooks:
+  session_start:
+    - command: "git pull --rebase 2>&1 || true"
+      timeout: 30
+  post_iteration:
+    - command: "if [ -f package.json ]; then npm audit --audit-level=moderate 2>&1 || true; elif [ -f requirements.txt ]; then pip audit -r requirements.txt 2>&1 || true; fi"
+      timeout: 120
+      pipe_output: true

@@ -1,0 +1,78 @@
+services:
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    container_name: agent-loops-orchestrator
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - board-data:/opt/agent-loops/data
+      - workspaces:/workspaces
+      - ./queue:/opt/agent-loops/queue
+      - ./agents:/opt/agent-loops/agents:ro
+      - ${SSH_KEY_PATH:-~/.ssh}:/root/.ssh:ro
+      - ${GITCONFIG_PATH:-~/.gitconfig}:/root/.gitconfig:ro
+    env_file:
+      - .env
+    environment:
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:4000}
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - MAKER_MODEL=${MAKER_MODEL:-claude-sonnet-4-20250514}
+      - MAKER_MAX_TOKENS=${MAKER_MAX_TOKENS:-16384}
+      - MAKER_TEMPERATURE=${MAKER_TEMPERATURE:-0.4}
+      - CHECKER_MODEL=${CHECKER_MODEL:-claude-3-5-haiku-latest}
+      - CHECKER_MAX_TOKENS=${CHECKER_MAX_TOKENS:-8192}
+      - CHECKER_TEMPERATURE=${CHECKER_TEMPERATURE:-0.2}
+      - DECOMPOSER_MODEL=${DECOMPOSER_MODEL:-claude-3-5-haiku-latest}
+      - DECOMPOSER_MAX_TOKENS=${DECOMPOSER_MAX_TOKENS:-2048}
+      - DECOMPOSER_TEMPERATURE=${DECOMPOSER_TEMPERATURE:-0.3}
+      - CHECKER_ROLES=${CHECKER_ROLES:-qa,security}
+      - DISPATCH_INTERVAL_MS=${DISPATCH_INTERVAL_MS:-30000}
+      - MAX_PARALLEL_CONTAINERS=${MAX_PARALLEL_CONTAINERS:-3}
+      - STALE_TIMEOUT_MINUTES=${STALE_TIMEOUT_MINUTES:-60}
+      - ITERATR_IMAGE=${ITERATR_IMAGE:-agent-loops-agent:latest}
+      - API_AUTH_TOKEN=${API_AUTH_TOKEN:-}
+      - WORKSPACES_VOLUME=agent-loops_workspaces
+      - WORKSPACE_ARCHIVE_DIR=/opt/agent-loops/data/workspaces
+      - RESULTS_REPO=${RESULTS_REPO:-}
+      - GIT_USER_NAME=${GIT_USER_NAME:-Agent Loops}
+      - GIT_USER_EMAIL=${GIT_USER_EMAIL:-agent-loops@localhost}
+      - ITERATR_MAX_ITERATIONS=${ITERATR_MAX_ITERATIONS:-0}
+    deploy:
+      resources:
+        limits:
+          memory: ${ORCHESTRATOR_MEMORY:-1G}
+          cpus: '${ORCHESTRATOR_CPUS:-1.0}'
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  telegram-bot:
+    build:
+      context: ./connectors
+      dockerfile: Dockerfile
+    container_name: agent-loops-telegram
+    restart: unless-stopped
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_ALLOWED_CHATS=${TELEGRAM_ALLOWED_CHATS:-}
+      - ORCHESTRATOR_URL=http://orchestrator:3000
+      - API_AUTH_TOKEN=${API_AUTH_TOKEN:-}
+    profiles:
+      - telegram
+
+volumes:
+  board-data:
+  workspaces:

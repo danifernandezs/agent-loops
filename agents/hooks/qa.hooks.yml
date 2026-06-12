@@ -1,0 +1,9 @@
+version: 1
+hooks:
+  session_start:
+    - command: "git pull --rebase 2>&1 || true"
+      timeout: 30
+  post_iteration:
+    - command: "if [ -f package.json ]; then npx jest --coverage --passWithNoTests 2>&1 || true; elif [ -f requirements.txt ]; then python -m pytest --cov -x --tb=short 2>&1 || true; fi"
+      timeout: 180
+      pipe_output: true

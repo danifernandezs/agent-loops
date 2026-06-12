@@ -1,0 +1,9 @@
+.git
+node_modules
+.env
+queue/*.json
+!queue/.gitkeep
+docs
+*.md
+!README.md
+connectors/node_modules

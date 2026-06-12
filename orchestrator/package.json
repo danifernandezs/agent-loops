@@ -1,0 +1,16 @@
+{
+  "name": "agent-loops-orchestrator",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Orchestrator for AI coding agent loops with kanban board",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js",
+    "test:board": "node --test test/board.test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "dockerode": "^4.0.2"
+  }
+}
