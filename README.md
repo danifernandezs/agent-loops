@@ -5,30 +5,30 @@ Multi-agent orchestration system that automatically decomposes tasks via LLM, as
 ## How it works
 
 ```
-                         ┌─────────────────────────────────────────┐
+                         ┌──────────────────────────────────────────┐
                          │           Orchestrator (Node.js)         │
-                         │                                         │
-  Task JSON ───────────► │  queue-watcher ──► board (SQLite)       │
-  in queue/              │       │                                │
-                         │       ▼                                │
-                         │  dispatcher (every 30s)                │
-                         │    ├── reclaimStale (heartbeat timeout) │
-                         │    ├── auto-decompose (LLM → subtasks)  │
-                         │    ├── promoteReady (deps met)          │
-                         │    ├── claimNextReady → spawn container │
-                         │    ├── collectResults → commit & push   │
-                         │    ├── render BOARD.md                  │
-                         │    └── checkRootCompletion              │
+                         │                                          │
+  Task JSON ───────────► │  queue-watcher ──► board (SQLite)        │
+  in queue/              │       │                                  │
+                         │       ▼                                  │
+                         │  dispatcher (every 30s)                  │
+                         │    ├── reclaimStale (heartbeat timeout)  │
+                         │    ├── auto-decompose (LLM → subtasks)   │
+                         │    ├── promoteReady (deps met)           │
+                         │    ├── claimNextReady → spawn container  │
+                         │    ├── collectResults → commit & push    │
+                         │    ├── render BOARD.md                   │
+                         │    └── checkRootCompletion               │
                          │             │ dockerode                  │
-                         │    ┌────────┼────────┐                  │
-                         │    ▼        ▼        ▼                  │
-                         │ ┌──────┐┌──────┐┌──────┐               │
-                         │ │backend││ qa   ││devops│  ...          │
+                         │    ┌────────┼────────┐                   │
+                         │    ▼        ▼        ▼                   │
+                         │ ┌───────┐┌───────┐┌───────┐              │
+                         │ │backend││ qa    ││devops │  ...         │
                          │ │iteratr││iteratr││iteratr│              │
-                         │ └──┬───┘└──┬───┘└──┬───┘              │
-                         │    └───────┴───────┘                    │
+                         │ └──┬────┘└──┬────┘└──┬────┘              │
+                         │    └────────┴────────┘                   │
                          │         results + BOARD.md               │
-                         └─────────────────────────────────────────┘
+                         └──────────────────────────────────────────┘
 ```
 
 ### Task lifecycle
