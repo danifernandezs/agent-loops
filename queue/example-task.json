@@ -1,0 +1,6 @@
+{
+  "title": "Add user registration endpoint",
+  "body": "Create POST /api/users/register that accepts email and password, validates input, hashes the password, stores the user in the database, and returns a JWT token. Include error handling for duplicate emails and invalid input.",
+  "auto_decompose": true,
+  "max_retries": 3
+}

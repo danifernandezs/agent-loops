@@ -5,6 +5,7 @@ node_modules/
 BOARD.md
 queue/*.json
 !queue/.gitkeep
+!queue/example-task.json
 workspaces/
 __pycache__/
 .DS_Store
