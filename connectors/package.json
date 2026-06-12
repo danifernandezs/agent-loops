@@ -1,0 +1,12 @@
+{
+  "name": "agent-loops-connectors",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "telegram": "node telegram.js"
+  },
+  "dependencies": {
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
