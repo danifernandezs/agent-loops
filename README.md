@@ -1,6 +1,10 @@
 # Agent Loops
 
+[![GitHub](https://img.shields.io/badge/GitHub-Repo-181717?style=flat-square&logo=github)](https://github.com/danifernandezs/agent-loops) [![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC_BY--SA_4.0-blue?style=flat-square)](https://creativecommons.org/licenses/by-sa/4.0/) [![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/) [![Docker](https://img.shields.io/badge/Docker-Required-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+
 Multi-agent orchestration system that automatically decomposes tasks via LLM, assigns them to specialized agents running in isolated Docker containers, and tracks progress on a SQLite Kanban board.
+
+> **Looking for a way to write specs for this orchestrator?** Check out [specsmith-agent](https://github.com/danifernandezs/specsmith-agent) — an opencode agent that turns rough ideas into detailed task specifications.
 
 ## How it works
 

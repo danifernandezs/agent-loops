@@ -1,0 +1,40 @@
+# agent-loops
+
+> Multi-agent orchestration system that decomposes tasks via LLM, assigns them to specialized agents in isolated Docker containers, and tracks progress on a SQLite Kanban board.
+
+Website: https://www.danifernandezs.com/agent-loops/
+Repository: https://github.com/danifernandezs/agent-loops
+Companion: https://github.com/danifernandezs/specsmith-agent
+
+## What it does
+
+Takes a task (JSON in a queue directory or via HTTP API), decomposes it into subtasks via LLM, and assigns each subtask to a specialized agent running in an isolated Docker container. Progress is tracked on a SQLite Kanban board and rendered to BOARD.md.
+
+## Architecture
+
+- **Orchestrator** (Node.js 22) — queue watcher, dispatcher, LLM decomposer, git manager, status renderer
+- **Kanban board** (SQLite, WAL mode) — task states: triage → todo → ready → running → done
+- **Agent containers** (Docker via dockerode) — isolated workspaces, 6 profiles (backend, frontend, devops, sre, qa, security)
+- **Agent runtime** — iteratr (Go) + opencode CLI
+- **LLM** — any provider via LiteLLM proxy
+- **Connectors** — Telegram bot (optional)
+
+## Key files
+
+- `docker-compose.yml` — orchestrator + telegram bot services
+- `Dockerfile.agent` — iteratr (Go) + opencode on Alpine
+- `Dockerfile.orchestrator` — Node.js 22 + git on Alpine
+- `orchestrator/src/` — 12 modules (api, board, dispatcher, decomposer, docker-runner, etc.)
+- `agents/profiles/` — 6 agent profiles (.md)
+- `agents/hooks/` — 6 hook configs (.yml)
+- `agents/templates/` — 6 iteratr templates
+- `.env.example` — configuration template (LLM, models, resource limits, timeouts)
+- `queue/example-task.json` — example task
+
+## Companion agent
+
+[specsmith-agent](https://github.com/danifernandezs/specsmith-agent) is an opencode agent that turns rough ideas into detailed task specifications ready for this orchestrator.
+
+## License
+
+CC BY-SA 4.0
